@@ -1,0 +1,10 @@
+*
+!requirements.txt
+!monitor/
+!monitor/*.py
+!static/
+!static/*
+!examples/
+!examples/*.csv
+!extension/
+!extension/*

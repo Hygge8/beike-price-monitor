@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>房价哨兵 · 二手房降价监控</title>
+<link rel="icon" href="/static/logo.svg"><link rel="stylesheet" href="/static/style.css"><script defer src="/static/app.js"></script>
+</head>
+<body>
+<header><div class="wrap head">
+<div class="brand"><img src="/static/logo.svg" width="35" height="35" alt="">房价哨兵</div>
+<nav><button data-tab="all" class="active">监控概览</button><button data-tab="listings">房源库</button></nav>
+<div class="right"><span id="clock"></span><button data-open="config"><i data-icon="gear"></i>监控设置</button></div>
+</div></header>
+<main class="wrap">
+<div id="warning" role="alert" hidden></div>
+<section class="overview">
+<div class="banner">
+<div class="eye"><span id="source">正在连接</span><span id="period"></span></div>
+<h1><button id="city" data-open="location"><b id="name">合肥</b><i data-icon="down"></i></button>二手房降价监控</h1>
+<p>降后总价 <strong>60 万 – 9,999 万</strong><span class="bar"></span>白天推送目标 <strong>25 秒内</strong></p>
+</div>
+<div class="metrics">
+<article><div><i data-icon="house"></i>已记录房源</div><b id="total">—</b> 套</article>
+<article><div><i data-icon="trend"></i>今日发现降价</div><b id="today">—</b> 条</article>
+<article><div><i data-icon="send"></i>今日推送成功</div><b id="accepted">—</b> 条</article>
+<article title="今天收到的白天调价记录中，所有启用渠道在调价后 25 秒内确认成功的比例。缺少实际调价时间时不计入。"><div><i data-icon="clock"></i>白天 25 秒达标率</div><b id="coverage">—</b> <span id="sample">暂无样本</span></article>
+</div>
+</section>
+<div class="grid">
+<section class="panel records">
+<div class="line"><h2 id="sectionTitle">降价动态</h2><button id="refresh" class="subtle"><i data-icon="refresh"></i>刷新</button></div>
+<div class="filters"><label class="search"><i data-icon="search"></i><input id="search" maxlength="100" type="search" placeholder="搜索小区、区域或房源编号"></label>
+<select id="filter" aria-label="通知状态"><option value="all">全部状态</option><option value="pending">待推送</option><option value="sent">已推送</option><option value="late">白天超时</option></select></div>
+<div id="table"></div>
+<div class="empty" id="empty">
+<img src="/static/empty.svg" alt="" width="112" height="84">
+<h3 id="emptyTitle">等待房源数据</h3>
+<p id="emptyText">先同步贝壳列表或导入房源表，建立首次比价记录。</p>
+<div class="actions"><button class="primary" data-open="connect"><i data-icon="plug"></i>接入房源</button><button data-open="example">查看通知示例</button></div>
+</div>
+<div id="pager" class="line" hidden><span id="count"></span><div class="actions"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div></div>
+</section>
+<aside>
+<section class="panel side">
+<div class="line"><h2>数据来源</h2><button class="link" data-open="connect">接入管理 <i data-icon="arrow"></i></button></div>
+<div class="row"><span><i data-icon="layers"></i>最近同步</span><b id="sync">—</b></div>
+<div class="row"><span><i data-icon="pulse"></i>自动拉取</span><b id="feed">—</b></div>
+<button class="full" data-open="upload"><i data-icon="upload"></i>导入房源文件</button>
+</section>
+<section class="panel side">
+<div class="line"><h2>推送渠道</h2><button class="link" data-open="config">设置 <i data-icon="arrow"></i></button></div>
+<div class="row"><span><i class="wx" data-icon="chat"></i>企业微信</span><b id="wxstatus">—</b></div>
+<div class="row"><span><i class="ding" data-icon="bolt"></i>钉钉</span><b id="dingstatus">—</b></div>
+<div class="queue"><span>待推送</span><b id="pending">—</b></div>
+</section>
+</aside>
+</div>
+<footer><span>北京时间　白天 07:30 – 23:30　夜间 23:30 – 次日 07:30</span><span>网页比价仅覆盖已同步房源，实际调价时间可能未知。</span></footer>
+</main>
+
+<dialog id="location">
+<div class="line"><h2>切换监控城市</h2><button class="close" aria-label="关闭">×</button></div>
+<form id="pick"><label>当前仅监控一个城市<input type="text" id="inputCity" maxlength="20" required placeholder="输入城市名，如合肥"></label>
+<div id="popular"></div>
+<p>各城市的房源和通知记录独立保存。切换后原城市暂停接收和推送，切回时继续处理待发记录。</p>
+<button class="primary full">切换城市</button></form>
+</dialog>
+<dialog id="config">
+<div class="line"><h2>监控设置</h2><button class="close" aria-label="关闭">×</button></div>
+<form id="bots" autocomplete="off">
+<p>收到降价记录时，分别通知所有已开启的渠道。地址和密钥仅保存在本机。</p>
+<label class="switch"><i class="wx" data-icon="chat"></i>企业微信群机器人<input id="wx" type="checkbox"></label>
+<div id="wxfields"><label>群机器人地址<input id="wxurl" type="password" autocomplete="new-password" placeholder="粘贴完整的推送地址"></label></div>
+<label class="switch"><i class="ding" data-icon="bolt"></i>钉钉群机器人<input id="ding" type="checkbox"></label>
+<div id="dingfields"><label>已有群机器人地址<input id="dingurl" type="password" autocomplete="new-password" placeholder="粘贴完整的推送地址"></label>
+<label>加签密钥（选填）<input id="secret" type="password" autocomplete="new-password" placeholder="使用关键词时可留空"></label>
+<label id="clearLabel"><input id="clear" type="checkbox"> 移除原加签密钥</label><p>使用关键词校验时，请添加「二手房降价」。</p></div>
+<p>关闭渠道会移除本机面板保存的对应地址。未开启渠道时只记录降价，之后开启不会补发这些历史记录。</p>
+<button class="primary full">保存设置</button></form>
+</dialog>
+<dialog id="connect">
+<div class="line"><h2>接入房源</h2><button class="close" aria-label="关闭">×</button></div>
+<h3>用浏览器扩展同步</h3>
+<ol><li>下载并解压扩展。在浏览器扩展管理页开启开发者模式，加载已解压的扩展。</li>
+<li>复制本机接收令牌，粘贴至扩展并保存。请勿分享令牌。</li>
+<li>打开对应城市的贝壳二手房列表，点击扩展中的「同步当前列表」。也可开启当前标签页监听。</li></ol>
+<div class="actions"><a class="button primary" href="/extension.zip" download>下载扩展</a><button id="copy">复制接收令牌</button><a class="button" id="visit" href="https://m.ke.com/hf/ershoufang" target="_blank" rel="noreferrer">打开贝壳 ↗</a></div>
+<p>仅处理你有权使用的页面。扩展监听已加载列表的变化，不会自行翻页或刷新。</p>
+<h3>导入已保存的列表或表格</h3>
+<p>首次导入现价建立基准，后续导入同一编号的房源会自动比价。</p>
+<button data-open="upload"><i data-icon="upload"></i>选择文件</button>
+<h3>接入实时调价数据</h3>
+<p>全城监控需要能够提供逐条调价记录的数据源。项目说明中有授权接口的推送格式、拉取配置与昼夜间隔。</p>
+</dialog>
+<dialog id="upload">
+<div class="line"><h2>导入房源文件</h2><button class="close" aria-label="关闭">×</button></div>
+<form id="import">
+<p>支持保存的贝壳二手房列表网页和逗号分隔的表格。网页按文件的最后修改时间比价。表格价格须标明单位。</p>
+<a href="/template.csv" class="link" download>下载房源表格模板 ↓</a>
+<label class="file">选择已保存的网页或表格<input type="file" id="file" accept=".csv,.html,.htm" required></label>
+<p id="importTip"></p>
+<button class="primary full">确认导入</button>
+</form></dialog>
+<dialog id="example">
+<div class="line"><h2>群通知示例</h2><button class="close" aria-label="关闭">×</button></div>
+<div class="demo"><h3>二手房降价提醒（北京时间）</h3><strong>合肥 蜀山区 示例小区 · 3 室 2 厅</strong>　编号 0001<br>198 → 186 万元，降 12 万元（6.06%）<br>发现时间 12 月 27 日 10:20:08</div>
+<p>以上为演示数据，不会发送。真实通知会附上数据源提供的贝壳链接。只有来源提供调价时间时，才计算 25 秒达标率。</p>
+</dialog>
+<dialog id="detail"><div class="line"><h2>降价与推送明细</h2><button class="close" aria-label="关闭">×</button></div><div id="detailBody"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

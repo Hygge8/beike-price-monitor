@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>二手房列表同步</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header>
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 11 12 3l9 8v9H3z M8 12l4 4 4-4 M12 9v7"/>
+    </svg>
+    <h1>二手房列表同步</h1>
+    <strong id="city">识别中</strong>
+  </header>
+  <main>
+    <section>
+      <div class="row">
+        <h2>最近一次同步</h2><time id="time">暂无记录</time>
+      </div>
+      <dl>
+        <div><dt>接收</dt><dd id="received">—</dd></div>
+        <div><dt>更新</dt><dd id="updated">—</dd></div>
+        <div><dt>降价</dt><dd id="drops">—</dd></div>
+        <div><dt>跳过</dt><dd id="skipped">—</dd></div>
+      </dl>
+      <p role="status" id="status">正在确认当前页面…</p>
+    </section>
+    <button id="sync" disabled>同步当前列表</button>
+    <label class="row watch">
+      <span>监听当前标签页的列表变化</span>
+      <input type="checkbox" role="switch" id="watch" disabled>
+    </label>
+    <p>仅同步已显示的房源。首次记录价格，再次看到同套房时比较。不会自动刷新或翻页。</p>
+    <form id="settings">
+      <div class="row">
+        <label for="token">本机接收令牌</label>
+        <button type="button" id="clear" hidden>清除令牌</button>
+      </div>
+      <div class="row">
+        <input id="token" type="password" autocomplete="off" placeholder="粘贴本机服务的接收令牌" required>
+        <button id="save" type="submit">保存</button>
+      </div>
+      <p>令牌只保存在这台电脑的当前浏览器中。</p>
+    </form>
+  </main>
+</body>
+</html>
