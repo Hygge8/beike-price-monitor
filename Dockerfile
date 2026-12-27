@@ -9,9 +9,8 @@ COPY monitor monitor
 COPY static static
 COPY extension extension
 COPY examples examples
-COPY .env.example .env.example
 
 RUN mkdir -p /app/data
 VOLUME ["/app/data"]
 EXPOSE 8787
-CMD ["python", "-m", "monitor"]
+CMD ["python", "-m", "uvicorn", "monitor.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8787", "--no-access-log"]

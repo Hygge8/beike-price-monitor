@@ -201,6 +201,17 @@ class Store:
             meta=meta,
         )
 
+    def hourly_drops(self, now: float) -> list[int]:
+        start = (int(now) // 3600 - 23) * 3600
+        counts = [0] * 24
+        with self.open() as db:
+            for hour, count in db.execute(
+                """SELECT CAST((received_at-?)/3600 AS INTEGER), COUNT(*) FROM alert
+                   WHERE received_at>=? AND received_at<=? GROUP BY 1""", (start,start,now)
+            ):
+                counts[hour] = count
+        return counts
+
     def alerts(self, page: int, query: str, state: str):
         where = " WHERE 1"
         args = []

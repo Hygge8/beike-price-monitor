@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>房价哨兵 · 降价概览</title>
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
+<script defer src="overview.js"></script>
+</head>
+<body class="public">
+<header><div class="wrap head">
+<div class="brand"><img src="logo.svg" width="35" height="35" alt="">房价哨兵</div>
+<span class="badge">只读概览</span>
+<div class="right"><span id="clock"></span><button id="refresh"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 0 1 16-5l2 3V3m0 6h-6 M21 13a9 9 0 0 1-16 5l-2-3v6m0-6h6"/></svg>刷新</button></div>
+</div></header>
+<main class="wrap">
+<div id="warning" role="alert" hidden></div>
+<section class="overview">
+<div class="banner">
+<div class="eye"><span id="source">正在连接</span><span id="period">北京时间</span></div>
+<h1><span id="name"></span>二手房降价监控</h1>
+<p>降后总价 <strong>60 万 – 9,999 万</strong><span class="bar"></span>白天推送目标 <strong>25 秒内</strong></p>
+</div>
+<div class="metrics">
+<article><div>已记录房源</div><b id="total">—</b> 套</article>
+<article><div>今日发现降价</div><b id="today">—</b> 条</article>
+<article><div>今日推送成功</div><b id="accepted">—</b> 条</article>
+<article><div>白天 25 秒达标率</div><b id="coverage">—</b> <span id="sample">暂无样本</span></article>
+</div>
+</section>
+<div class="grid">
+<section class="panel records" id="trend">
+<div class="line"><h2>降价趋势</h2><select id="hours" aria-label="统计时段"><option value="24">最近 24 小时</option><option value="12">最近 12 小时</option><option value="6">最近 6 小时</option></select></div>
+<div class="empty" id="empty">
+<img src="empty.svg" width="112" height="84" alt="">
+<h3 id="title">正在读取监控记录</h3>
+<p id="hint"></p>
+</div>
+<figure id="graph" hidden>
+<svg id="bars" viewBox="0 0 640 220" role="img" aria-label="每小时发现的降价数量"></svg>
+<figcaption id="caption"></figcaption></figure>
+</section>
+<aside>
+<section class="panel side">
+<div class="line"><h2>监控状态</h2><small id="updated"></small></div>
+<div class="row"><span>最近收到房源</span><b id="sync">—</b></div>
+<div class="row"><span>自动拉取</span><b id="feed">—</b></div>
+<div class="row"><span>群消息推送</span><b id="push">—</b></div>
+<div class="queue"><span>待推送</span><b id="pending">—</b></div>
+</section>
+</aside>
+</div>
+<details class="panel"><summary>如何计算降价和推送时间？</summary>
+<p>按房源编号对比挂牌总价。首次收到现价只建立比价记录，有明确原价和调价时间的降价事件可以直接计入。</p>
+<p>趋势按系统发现降价的小时统计，最后一列为当前小时。推送成功表示所有启用渠道已确认。达标率只统计今天收到、具有实际白天调价时间且启用推送的记录。</p>
+<p>此页只展示汇总结果，查看房源明细、切换城市和设置机器人请使用本机管理面板。</p>
+</details>
+<footer><span>北京时间　白天 07:30 – 23:30　夜间 23:30 – 次日 07:30</span><span>每 10 秒更新概览，仅统计已同步的房源。</span></footer>
+</main></body></html>

@@ -79,6 +79,34 @@ def create_app(cfg: Settings | None = None, *, workers=True):
     def health():
         return {"ok": not workers or all(job.is_alive() for job in runtime.jobs)}
 
+    @app.get("/overview/")
+    def overview():
+        return FileResponse(ROOT / "static" / "overview.html")
+
+    @app.get("/overview/{asset}")
+    def overview_asset(asset: str):
+        if asset not in {"style.css", "overview.js", "skyline.svg", "logo.svg", "empty.svg"}:
+            raise HTTPException(404)
+        return FileResponse(ROOT / "static" / asset)
+
+    @app.get("/overview/api/summary")
+    def public_summary():
+        # 只返回明确允许展示的统计值，不透传内部事件、错误详情或配置。
+        store = runtime.store
+        s = store.summary()
+        counts = {key:s[key] for key in (
+            "city", "day", "total", "today", "accepted", "pending", "measured", "on_time", "now"
+        )}
+        meta = s["meta"]
+        return {
+            **counts,
+            "checked": float(meta.get("last_input", 0)),
+            "automatic": bool(store.cfg.feed_url or store.cfg.list_pages),
+            "warning": any(meta.get(key + "_error") for key in ("feed", "page", "wx", "ding")),
+            "notifications": bool(store.channels),
+            "hourly": store.hourly_drops(s["now"]),
+        }
+
     @app.get("/api/dashboard")
     def dashboard(
         page: int = Query(1, ge=1, le=1_000_000), q: str = Query("",max_length=100),

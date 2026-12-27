@@ -77,6 +77,25 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         self._redacted(response)
         return response.json()
 
+    async def test_overview_is_read_only_and_contains_no_private_details(self):
+        await self._save()
+        await self._push([_ITEM])
+        for resource in ("", "overview.js", "style.css", "logo.svg", "skyline.svg", "empty.svg"):
+            self.assertEqual((await self.client.get("/overview/"+resource)).status_code, 200)
+        url = "/overview/api/summary"
+        res = await self.client.get(url)
+        self._redacted(res)
+        data = res.json()
+        self.assertEqual(set(data), {
+            "city","day","total","today","accepted","pending","measured","on_time","now",
+            "checked","automatic","warning","notifications","hourly"
+        })
+        self.assertEqual((data["total"],len(data["hourly"]), data["hourly"][-1]),(1,24,1))
+        self.assertNotIn(_ITEM["title"],res.text)
+        self.assertEqual((await self.client.post(url,headers=_PANEL,json={})).status_code,405)
+        for resource in ("api/settings","api/pair","api/dashboard","api/ingest","index.html","app.js"):
+            self.assertEqual((await self.client.get("/overview/"+resource)).status_code,404)
+
     async def test_local_panel_and_token_protection(self):
         self.assertTrue((await self.client.get("/health")).json()["ok"])
         for headers in ({}, {**_PANEL, "Sec-Fetch-Site": "cross-site"}):
